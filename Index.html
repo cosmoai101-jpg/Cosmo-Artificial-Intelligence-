@@ -1,0 +1,784 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#FFFFFF" />
+  <title>Cosmo AI — Hashmi Group of Intelligence</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+  <style>
+    * { -webkit-tap-highlight-color: transparent; box-sizing: border-box; }
+    html, body {
+      height: 100%; margin: 0; padding: 0;
+      background-color: #FFFFFF; color: #111827;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      overflow: hidden;
+    }
+    @keyframes wavePulse {
+      0%, 100% { transform: scaleY(0.55); }
+      50% { transform: scaleY(1.25); }
+    }
+    .live-wave-active span {
+      animation: wavePulse 0.85s ease-in-out infinite;
+      transform-origin: center;
+    }
+    .live-wave-active span:nth-child(2) { animation-delay: 0.12s; }
+    .live-wave-active span:nth-child(3) { animation-delay: 0.24s; }
+    .live-wave-active span:nth-child(4) { animation-delay: 0.36s; }
+
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px) scale(1); }
+      50% { transform: translateY(-14px) scale(1.03); }
+    }
+    @keyframes spinSlow {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(18px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-float { animation: floatSlow 6s ease-in-out infinite; }
+    .animate-spin-slow { animation: spinSlow 18s linear infinite; }
+    .animate-fade-up { animation: fadeUp 0.65s ease-out both; }
+    .cosmic-site-bg {
+      background: linear-gradient(180deg, #1b1136 0%, #2d1457 35%, #161844 70%, #24113d 100%);
+    }
+    .cosmic-orb {
+      background: radial-gradient(circle at 35% 30%, #e879f9 0%, #7c3aed 48%, #312e81 100%);
+      box-shadow: 0 0 60px rgba(168, 85, 247, 0.45);
+    }
+  </style>
+</head>
+
+<body class="h-full bg-white text-gray-900 antialiased">
+  <!-- Reusable Cosmo AI Brand Mark SVG (1000335197.png shape) -->
+  <svg id="cosmo-logo-defs" class="hidden" aria-hidden="true">
+    <symbol id="cosmo-mark" viewBox="0 0 100 100">
+      <path fill="currentColor" d="M36 14H86V64L68 82H18L36 64V32L18 50V26L36 14Z" />
+      <path fill="#FFFFFF" d="M36 33C46 37 54 37 64 33C60 44 60 56 64 67C54 63 46 63 36 67C40 56 40 44 36 33Z" />
+    </symbol>
+  </svg>
+
+  <div id="app" class="flex h-full w-full relative overflow-hidden">
+    <div id="sidebar-backdrop" class="fixed inset-0 z-30 bg-black/25 hidden"></div>
+
+    <!-- Slide-out Sidebar -->
+    <aside
+      id="sidebar"
+      style="transform: translateX(-100%);"
+      class="fixed inset-y-0 left-0 z-40 w-[82%] max-w-[320px] bg-white border-r border-gray-100 flex flex-col transition-transform duration-200 ease-out shadow-2xl"
+    >
+      <div class="px-5 pt-5 pb-3 flex items-start justify-between gap-2 shrink-0">
+        <div class="flex items-center gap-3">
+          <div class="w-11 h-11 rounded-2xl bg-gray-950 text-white flex items-center justify-center shrink-0 shadow">
+            <svg class="w-7 h-7" viewBox="0 0 100 100"><use href="#cosmo-mark"></use></svg>
+          </div>
+          <div>
+            <h2 class="text-xl font-bold tracking-tight text-gray-900 leading-tight">Cosmo AI</h2>
+            <p class="text-xs font-medium text-gray-500 mt-0.5">by Sadeed Ahmad Hashmi</p>
+            <p class="text-[11px] text-gray-400">Hashmi Group of Intelligence</p>
+          </div>
+        </div>
+        <button id="sidebar-search-toggle" type="button" class="w-9 h-9 rounded-full bg-gray-100 hover:bg-gray-200 flex items-center justify-center text-gray-600 shrink-0 cursor-pointer" title="Search chats">🔍</button>
+      </div>
+
+      <div id="sidebar-search-bar" class="hidden px-5 pb-2 shrink-0">
+        <div class="flex items-center gap-2 bg-gray-100 rounded-full px-3.5 py-1.5">
+          <input id="sidebar-search-input" type="text" placeholder="Search chats..." class="w-full bg-transparent text-xs text-gray-900 focus:outline-none" />
+          <button id="sidebar-search-clear" type="button" class="text-xs text-gray-400 cursor-pointer">✕</button>
+        </div>
+      </div>
+
+      <div class="flex-1 overflow-y-auto px-3 py-2 space-y-1">
+        <nav class="space-y-0.5 text-[15px] font-medium text-gray-800">
+          <button type="button" data-nav="imggen" class="sidebar-nav-btn w-full flex items-center gap-3.5 px-3 py-2.5 rounded-xl hover:bg-gray-100 text-left cursor-pointer"><span>✨</span><span>Image Generator</span></button>
+          <button type="button" data-nav="wordpdf" class="sidebar-nav-btn w-full flex items-center gap-3.5 px-3 py-2.5 rounded-xl hover:bg-gray-100 text-left cursor-pointer"><span>📄</span><span>Word / Text to PDF</span></button>
+          <button type="button" data-nav="cowork" class="sidebar-nav-btn w-full flex items-center gap-3.5 px-3 py-2.5 rounded-xl hover:bg-gray-100 text-left cursor-pointer"><span>⚡</span><span>Co-Work Studio</span></button>
+          <button type="button" data-nav="website" class="sidebar-nav-btn w-full flex items-center justify-between gap-3.5 px-3 py-2.5 rounded-xl hover:bg-purple-50 text-purple-700 text-left cursor-pointer">
+            <span class="flex items-center gap-3.5"><span>🌐</span><span>Hashmi Group Website</span></span>
+          </button>
+          <button type="button" data-nav="settings" class="sidebar-nav-btn w-full flex items-center gap-3.5 px-3 py-2.5 rounded-xl hover:bg-gray-100 text-left cursor-pointer"><span>🎙️</span><span>Settings &amp; AI Voices</span></button>
+        </nav>
+        <div class="my-3 border-t border-gray-100"></div>
+        <div class="px-3 pb-1 text-[11px] font-semibold uppercase tracking-wide text-gray-400">Saved Conversations</div>
+        <div id="chat-history-list" class="space-y-1"></div>
+      </div>
+
+      <div class="px-4 py-3.5 border-t border-gray-100 flex items-center justify-between gap-2 shrink-0 bg-white">
+        <button id="sidebar-new-chat-btn" type="button" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#2563EB] text-white text-sm font-semibold cursor-pointer">✎ Chat</button>
+        <button id="sidebar-account-btn" type="button" class="w-10 h-10 rounded-full bg-gray-700 text-white text-xs font-bold flex items-center justify-center overflow-hidden cursor-pointer" title="Sign Up / Sign In">
+          <span id="sidebar-dp-initials">SA</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <main class="flex-1 flex flex-col min-w-0 h-full bg-white relative">
+      <header class="h-14 shrink-0 px-4 flex items-center justify-between gap-2 bg-white z-20 border-b border-gray-50">
+        <div class="flex items-center gap-2">
+          <button id="menu-toggle-btn" type="button" class="w-10 h-10 rounded-full bg-gray-100 hover:bg-gray-200 flex items-center justify-center text-gray-800 cursor-pointer" aria-label="Open menu">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+              <line x1="5" y1="8" x2="19" y2="8" /><line x1="5" y1="16" x2="19" y2="16" />
+            </svg>
+          </button>
+          <button id="header-site-btn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#EBF3FF] hover:bg-blue-100 text-[#2563EB] text-xs font-semibold cursor-pointer">
+            <svg class="w-4 h-4 text-gray-900" viewBox="0 0 100 100"><use href="#cosmo-mark"></use></svg>
+            <span>Cosmo Plus</span>
+          </button>
+          <button id="header-auth-btn" type="button" class="px-3 py-1.5 rounded-full bg-gray-900 hover:bg-gray-800 text-white text-xs font-semibold cursor-pointer">Sign in</button>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <button id="header-voice-btn" type="button" class="w-9 h-9 rounded-full bg-gray-100 hover:bg-gray-200 flex items-center justify-center text-sm cursor-pointer" title="AI Voices & Settings">🎙️</button>
+          <button id="header-new-chat-btn" type="button" class="w-9 h-9 rounded-full bg-gray-100 hover:bg-gray-200 flex items-center justify-center text-gray-700 cursor-pointer" title="New Chat">◌</button>
+        </div>
+      </header>
+
+      <div id="toast-banner" class="hidden fixed top-16 left-1/2 -translate-x-1/2 z-50 max-w-sm px-4 py-2 rounded-full border text-xs font-medium shadow-lg" role="status"></div>
+
+      <!-- VIEW 1: CHAT -->
+      <section id="view-chat" class="flex-1 flex flex-col min-h-0 bg-white">
+        <div id="live-banner" class="hidden mx-auto mt-2 px-4 py-1.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-semibold items-center gap-2">
+          <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+          <span>Live Chat (<span id="live-voice-name">Nova</span>) — Bol kar baat karein</span>
+          <button id="live-stop-inline" type="button" class="underline ml-1 cursor-pointer">Stop</button>
+        </div>
+
+        <div id="messages-container" class="flex-1 overflow-y-auto px-5 sm:px-6 flex flex-col">
+          <div class="w-full max-w-xl mx-auto flex-1 flex flex-col">
+            <div id="empty-state" class="flex-1 flex flex-col justify-between py-6">
+              <div class="flex flex-col items-center text-center pt-5">
+                <div class="w-16 h-16 rounded-2xl bg-gray-950 text-white flex items-center justify-center shadow-lg mb-4 animate-float">
+                  <svg class="w-11 h-11" viewBox="0 0 100 100"><use href="#cosmo-mark"></use></svg>
+                </div>
+                <div class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-[#EBF3FF] text-[#2563EB] text-[11px] font-semibold tracking-wide mb-3">
+                  ✦ HASHMI GROUP OF INTELLIGENCE · 2nd Jan 2027 Launch
+                </div>
+                <h1 class="text-[28px] sm:text-3xl font-bold tracking-tight text-gray-900">
+                  What can Cosmo AI help with<span id="greeting-user-suffix"></span>?
+                </h1>
+                <p class="mt-2.5 text-sm text-gray-500 max-w-sm leading-relaxed">
+                  Full AI created by <strong class="text-gray-700">Sadeed Ahmad Hashmi</strong> — Founder of Cosmo AI &amp; CEO of Hashmi Group of Intelligence.
+                </p>
+                <div class="mt-3 flex flex-wrap items-center justify-center gap-2">
+                  <span class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-gray-100 text-xs font-medium text-gray-600">
+                    <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                    Cosmo Auto · Voice: <strong id="chip-voice-label">Nova</strong>
+                  </span>
+                  <span id="verified-user-pill" class="hidden items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-50 border border-emerald-200 text-xs font-semibold text-emerald-700"></span>
+                </div>
+              </div>
+
+              <div class="space-y-1 mt-8">
+                <button type="button" data-action="imggen" class="starter-row w-full flex items-center gap-3.5 px-3 py-3 rounded-2xl hover:bg-gray-50 text-left text-[15px] font-medium text-gray-700 cursor-pointer">
+                  <span>✨</span><span>Generate an image</span>
+                </button>
+                <button type="button" data-action="wordpdf" class="starter-row w-full flex items-center gap-3.5 px-3 py-3 rounded-2xl hover:bg-gray-50 text-left text-[15px] font-medium text-gray-700 cursor-pointer">
+                  <span>📄</span><span>Word / Text to PDF converter</span>
+                </button>
+                <button type="button" data-action="website" class="starter-row w-full flex items-center gap-3.5 px-3 py-3 rounded-2xl hover:bg-gray-50 text-left text-[15px] font-medium text-gray-700 cursor-pointer">
+                  <span>🌐</span><span>Explore Hashmi Group Website</span>
+                </button>
+                <button type="button" data-starter="Use Leo Star Thinking to break down a complex idea step by step." class="starter-row w-full flex items-center gap-3.5 px-3 py-3 rounded-2xl hover:bg-gray-50 text-left text-[15px] font-medium text-gray-700 cursor-pointer">
+                  <span>✦</span><span>Leo Star Thinking</span>
+                </button>
+              </div>
+            </div>
+            <div id="message-list" class="py-4 space-y-4 hidden"></div>
+          </div>
+        </div>
+
+        <!-- Bottom Input Bar (Mic stays + Waves/Live -> Send ↑) -->
+        <div class="shrink-0 px-4 pb-3 pt-2 bg-white">
+          <div class="w-full max-w-xl mx-auto">
+            <form id="chat-form" class="flex items-center gap-2 rounded-full bg-[#F3F4F6] px-2 py-1.5">
+              <button id="quick-pdf-btn" type="button" class="w-9 h-9 rounded-full hover:bg-gray-200 flex items-center justify-center text-gray-700 text-xl shrink-0 cursor-pointer" title="Word / Text to PDF">+</button>
+
+              <input id="prompt-input" type="text" dir="auto" placeholder="Ask Cosmo AI" autocomplete="off" class="flex-1 bg-transparent text-[15px] text-gray-900 placeholder-gray-500 focus:outline-none py-1.5 min-w-0" />
+
+              <button id="mic-btn" type="button" aria-label="Voice input" class="w-9 h-9 rounded-full hover:bg-gray-200 flex items-center justify-center text-gray-800 shrink-0 cursor-pointer" title="Voice input">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="9" y="2" width="6" height="12" rx="3" />
+                  <path d="M5 10v2a7 7 0 0 0 14 0v-2" />
+                  <line x1="12" y1="19" x2="12" y2="22" />
+                </svg>
+              </button>
+
+              <button id="action-btn" type="submit" data-mode="live" aria-label="Live chat" class="w-10 h-10 rounded-full bg-[#2563EB] hover:bg-[#1D4ED8] text-white flex items-center justify-center shrink-0 cursor-pointer">
+                <span id="action-icon" class="flex items-center gap-[2px] h-4" aria-hidden="true">
+                  <span class="w-[2.5px] h-2.5 rounded-full bg-white"></span>
+                  <span class="w-[2.5px] h-4 rounded-full bg-white"></span>
+                  <span class="w-[2.5px] h-2 rounded-full bg-white"></span>
+                  <span class="w-[2.5px] h-3.5 rounded-full bg-white"></span>
+                </span>
+              </button>
+            </form>
+            <div class="mt-2 flex items-center justify-center gap-1.5 text-[11px] text-gray-400">
+              <button type="button" data-nav="cowork" class="footer-nav-link hover:text-[#2563EB] cursor-pointer">✦ Andaz: Co-Work Studio</button>
+              <span>·</span>
+              <button type="button" data-nav="website" class="footer-nav-link hover:text-[#2563EB] cursor-pointer">Hashmi Group of Intelligence</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 2: BUILT-IN ANIMATED WEBSITE -->
+      <section id="view-website" class="hidden flex-1 overflow-y-auto cosmic-site-bg text-white">
+        <div class="max-w-4xl mx-auto px-5 py-8 space-y-12">
+          <div class="flex items-center justify-between">
+            <button type="button" data-back="chat" class="back-btn px-4 py-2 rounded-full bg-white/10 hover:bg-white/20 backdrop-blur border border-white/20 text-xs font-semibold cursor-pointer">← Back to Chat</button>
+            <span class="px-3 py-1 rounded-full bg-fuchsia-500/20 border border-fuchsia-400/40 text-fuchsia-200 text-[11px] font-semibold">Free Forever</span>
+          </div>
+
+          <div class="text-center space-y-5 animate-fade-up">
+            <div class="w-28 h-28 mx-auto rounded-full bg-white text-gray-950 shadow-2xl flex items-center justify-center animate-float">
+              <svg class="w-16 h-16" viewBox="0 0 100 100"><use href="#cosmo-mark"></use></svg>
+            </div>
+            <h1 class="text-4xl sm:text-5xl font-extrabold tracking-widest">COSMO AI</h1>
+            <p class="text-sm sm:text-base text-purple-100 max-w-md mx-auto leading-relaxed">
+              A project of <strong>Hashmi Group of Intelligence</strong>, launched on <strong>2nd January 2027</strong>. Don't miss our AI — all its versions are <strong>free, free!</strong>
+            </p>
+            <div class="w-44 h-44 mx-auto rounded-full cosmic-orb animate-float mt-4 flex items-center justify-center">
+              <div class="w-24 h-24 rounded-full bg-slate-950/75 border border-cyan-300/50 flex items-center justify-center text-white shadow-xl">
+                <svg class="w-14 h-14" viewBox="0 0 100 100"><use href="#cosmo-mark"></use></svg>
+              </div>
+            </div>
+          </div>
+
+          <div class="rounded-3xl bg-white/10 backdrop-blur border border-white/15 p-6 sm:p-8 space-y-3 animate-fade-up">
+            <h2 class="text-2xl font-bold">About Cosmo AI</h2>
+            <p class="text-sm text-purple-100 leading-relaxed">
+              An AI workspace built by <strong>Sadeed Ahmad Hashmi</strong> (Founder of Cosmo AI &amp; CEO of Hashmi Group of Intelligence).
+            </p>
+          </div>
+
+          <div class="rounded-3xl bg-white/10 border border-white/15 p-6 text-center space-y-2">
+            <h2 class="text-2xl font-bold">Contact Hashmi Group of Intelligence</h2>
+            <p class="text-cyan-300 font-semibold text-sm">cosmoai101@gmail.com</p>
+            <p class="text-sm font-semibold">Instagram: @cosmo89433</p>
+            <p class="text-[11px] text-purple-300 pt-2">© 2027 Hashmi Group of Intelligence · Created by Sadeed Ahmad Hashmi</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 3: IMAGE GENERATION STUDIO -->
+      <section id="view-imggen" class="hidden flex-1 overflow-y-auto bg-gray-50 p-4 sm:p-6">
+        <div class="max-w-4xl mx-auto rounded-3xl bg-white border border-gray-200 p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <button type="button" data-back="chat" class="back-btn px-3 py-1.5 rounded-full bg-gray-100 text-xs font-semibold cursor-pointer">← Chat</button>
+              <h2 class="text-base font-bold">Image Generation Studio</h2>
+            </div>
+            <button id="gen-download" type="button" class="px-4 py-1.5 rounded-full bg-gray-900 text-white text-xs font-semibold cursor-pointer">Download PNG</button>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <input id="gen-prompt" type="text" placeholder="Describe your poster, banner, or art..." class="sm:col-span-2 rounded-xl bg-gray-100 px-4 py-2.5 text-sm focus:outline-none" />
+            <select id="gen-style" class="rounded-xl bg-gray-100 px-3 py-2.5 text-sm focus:outline-none">
+              <option value="cosmic">Cosmic Purple</option>
+              <option value="blue">Studio Blue</option>
+              <option value="sunset">Sunset Glow</option>
+              <option value="vintage">Vintage 1980s</option>
+            </select>
+          </div>
+          <button id="gen-btn" type="button" class="w-full py-2.5 rounded-full bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-sm font-semibold cursor-pointer">✦ Generate Image</button>
+          <div class="rounded-2xl bg-gray-100 p-3 flex items-center justify-center">
+            <canvas id="gen-canvas" width="800" height="450" class="w-full max-w-2xl rounded-xl bg-white shadow-sm"></canvas>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 4: WORD / TEXT TO PDF STUDIO -->
+      <section id="view-wordpdf" class="hidden flex-1 overflow-y-auto bg-gray-50 p-4 sm:p-6">
+        <div class="max-w-4xl mx-auto rounded-2xl bg-white border border-gray-200 p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <button type="button" data-back="chat" class="back-btn px-3 py-1.5 rounded-full bg-gray-100 text-xs font-semibold cursor-pointer">← Chat</button>
+              <h2 class="text-base font-bold">Word &amp; Text to PDF Converter</h2>
+            </div>
+            <div class="flex items-center gap-2">
+              <label class="px-3.5 py-2 rounded-full bg-[#2563EB] text-white text-xs font-semibold cursor-pointer">
+                Upload .docx / .txt
+                <input id="wordpdf-upload" type="file" accept=".docx,.txt,.md" class="hidden" />
+              </label>
+              <button id="wordpdf-export" type="button" class="px-4 py-2 rounded-full bg-gray-900 text-white text-xs font-semibold cursor-pointer">Export PDF</button>
+            </div>
+          </div>
+          <input id="wordpdf-title" type="text" placeholder="Document Title" value="Cosmo AI Document" class="w-full rounded-xl bg-gray-100 px-4 py-2.5 text-sm font-medium focus:outline-none" />
+          <textarea id="wordpdf-text" rows="13" placeholder="Upload a Word (.docx) / .txt file or type your text here..." class="w-full rounded-2xl bg-gray-50 border border-gray-200 p-4 text-sm focus:outline-none"></textarea>
+        </div>
+      </section>
+
+      <!-- VIEW 5: CO-WORK STUDIO -->
+      <section id="view-cowork" class="hidden flex-1 overflow-y-auto bg-gray-50 p-4 sm:p-6">
+        <div class="max-w-5xl mx-auto space-y-4">
+          <div class="flex items-center justify-between rounded-2xl bg-white border border-gray-200 p-4">
+            <div class="flex items-center gap-2">
+              <button type="button" data-back="chat" class="back-btn px-3 py-1.5 rounded-full bg-gray-100 text-xs font-semibold cursor-pointer">← Chat</button>
+              <h2 class="text-base font-bold">Andaz: Co-Work Studio</h2>
+            </div>
+            <button id="cowork-run" type="button" class="px-4 py-2 rounded-full bg-[#2563EB] text-white text-xs font-semibold cursor-pointer">▶ Run</button>
+          </div>
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <textarea id="cowork-editor" rows="12" class="w-full rounded-2xl bg-white border border-gray-200 p-3 font-mono text-xs">&lt;h2 style="color:#7c3aed;font-family:sans-serif"&gt;Cosmo AI — Hashmi Group of Intelligence&lt;/h2&gt;</textarea>
+            <iframe id="cowork-preview" sandbox="allow-scripts" class="w-full min-h-[260px] rounded-2xl border border-gray-200 bg-white"></iframe>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- AUTH & VERIFICATION MODAL -->
+  <div id="auth-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/45 p-4">
+    <div class="w-full max-w-md rounded-3xl bg-white border border-gray-200 p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <h2 id="auth-title" class="text-lg font-bold text-gray-900">Sign Up — Cosmo AI</h2>
+          <p class="text-xs text-gray-500">Email or Phone + Username + Verification Code</p>
+        </div>
+        <button id="auth-close-btn" type="button" class="w-8 h-8 rounded-full bg-gray-100 cursor-pointer">✕</button>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2 text-xs font-semibold">
+        <button id="tab-signup" type="button" class="py-2 rounded-xl bg-[#2563EB] text-white cursor-pointer">Sign Up</button>
+        <button id="tab-signin" type="button" class="py-2 rounded-xl bg-gray-100 text-gray-700 cursor-pointer">Sign In</button>
+      </div>
+
+      <form id="auth-step1-form" class="space-y-3">
+        <input id="auth-username" type="text" required minlength="2" placeholder="Username (e.g., sadeed_hashmi)" class="w-full rounded-xl bg-gray-100 px-3.5 py-2.5 text-sm focus:outline-none" />
+        <input id="auth-contact" type="text" required placeholder="Email or Phone (name@gmail.com or 0300...)" class="w-full rounded-xl bg-gray-100 px-3.5 py-2.5 text-sm focus:outline-none" />
+        <input id="auth-password" type="password" required minlength="6" placeholder="Password (min 6 chars)" class="w-full rounded-xl bg-gray-100 px-3.5 py-2.5 text-sm focus:outline-none" />
+        <button id="auth-send-code-btn" type="submit" class="w-full py-2.5 rounded-full bg-[#2563EB] text-white text-sm font-semibold cursor-pointer">Send Verification Code</button>
+      </form>
+
+      <form id="auth-step2-form" class="hidden space-y-3">
+        <div class="rounded-2xl bg-[#EBF3FF] border border-blue-100 p-3 text-xs text-[#1D4ED8] space-y-1">
+          <div class="font-semibold">Verification Code Generated</div>
+          <div>OTP Code: <strong id="otp-preview-code" class="font-mono tracking-widest">000000</strong></div>
+        </div>
+        <input id="auth-otp-input" type="text" inputmode="numeric" maxlength="6" required placeholder="Enter 6-digit verification code" class="w-full rounded-xl bg-gray-100 px-3.5 py-2.5 text-sm font-mono tracking-widest focus:outline-none" />
+        <div class="flex gap-2">
+          <button id="auth-back-step1" type="button" class="w-1/3 py-2.5 rounded-full bg-gray-100 text-gray-800 text-xs font-semibold cursor-pointer">Back</button>
+          <button type="submit" class="w-2/3 py-2.5 rounded-full bg-emerald-600 text-white text-sm font-semibold cursor-pointer">Verify &amp; Continue</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- SETTINGS & 5 AI VOICES MODAL -->
+  <div id="settings-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/45 p-4">
+    <div class="w-full max-w-md rounded-3xl bg-white border border-gray-200 p-6 shadow-2xl space-y-4 text-sm">
+      <div class="flex items-center justify-between">
+        <h2 class="text-lg font-bold text-gray-900">Settings &amp; AI Voices</h2>
+        <button id="close-settings-btn" type="button" class="w-8 h-8 rounded-full bg-gray-100 cursor-pointer">✕</button>
+      </div>
+      <div class="rounded-2xl bg-gray-50 border border-gray-200 p-3.5 text-xs space-y-1">
+        <div>Active User: <strong id="cfg-username" class="text-gray-900">Guest</strong></div>
+        <div>Auth Status: <strong id="cfg-verified" class="text-emerald-600">Unverified</strong></div>
+      </div>
+      <div class="space-y-2">
+        <label class="block text-xs font-semibold text-gray-700">Live Chat AI Voice (5 Voices)</label>
+        <div class="grid grid-cols-1 gap-1.5" id="voice-options-list"></div>
+        <button id="test-voice-btn" type="button" class="w-full py-2 rounded-full bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-xs font-semibold cursor-pointer">▶ Test Selected Voice</button>
+      </div>
+      <div class="grid grid-cols-2 gap-2 pt-1">
+        <button id="cfg-clear-chats" type="button" class="py-2 rounded-xl bg-gray-100 text-xs font-semibold cursor-pointer">Clear Chats</button>
+        <button id="cfg-signout" type="button" class="py-2 rounded-xl bg-rose-50 text-rose-700 text-xs font-semibold cursor-pointer">Sign Out</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+      const STORAGE = {
+        USERS: 'cosmo_fe_logo_users',
+        SESSION: 'cosmo_fe_logo_session',
+        CHATS: 'cosmo_fe_logo_chats',
+        VOICE: 'cosmo_fe_logo_voice',
+      };
+
+      const AI_VOICES = [
+        { id: 'nova', name: 'Nova', desc: 'Warm & Friendly', pitch: 1.08, rate: 1.0, lang: 'en-US' },
+        { id: 'orion', name: 'Orion', desc: 'Deep & Calm', pitch: 0.78, rate: 0.94, lang: 'en-GB' },
+        { id: 'aura', name: 'Aura', desc: 'Soft & Natural', pitch: 1.2, rate: 0.96, lang: 'en-US' },
+        { id: 'echo', name: 'Echo', desc: 'Crisp & Clear', pitch: 0.92, rate: 1.08, lang: 'en-US' },
+        { id: 'leo', name: 'Leo', desc: 'Energetic & Fast', pitch: 1.0, rate: 1.18, lang: 'ur-PK' },
+      ];
+
+      const WAVES_HTML = `
+        <span class="w-[2.5px] h-2.5 rounded-full bg-white"></span>
+        <span class="w-[2.5px] h-4 rounded-full bg-white"></span>
+        <span class="w-[2.5px] h-2 rounded-full bg-white"></span>
+        <span class="w-[2.5px] h-3.5 rounded-full bg-white"></span>
+      `;
+
+      const state = {
+        mode: 'signup',
+        pendingAuth: null,
+        pendingOtp: '',
+        session: null,
+        chats: [],
+        activeChatId: null,
+        searchQuery: '',
+        selectedVoiceId: 'nova',
+        liveActive: false,
+        liveRec: null,
+      };
+
+      const $ = (id) => document.getElementById(id);
+
+      function toast(msg, isErr) {
+        const el = $('toast-banner');
+        el.textContent = msg;
+        el.className = 'fixed top-16 left-1/2 -translate-x-1/2 z-50 max-w-sm px-4 py-2 rounded-full border text-xs font-medium shadow-lg ' +
+          (isErr ? 'bg-rose-50 border-rose-200 text-rose-700' : 'bg-gray-900 border-gray-800 text-white');
+        el.classList.remove('hidden');
+        clearTimeout(toast._t);
+        toast._t = setTimeout(() => el.classList.add('hidden'), 2600);
+      }
+
+      async function sha256(str) {
+        const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
+        return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, '0')).join('');
+      }
+
+      function isValidContact(val) {
+        const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val);
+        const phoneOk = /^(\+92|0)3\d{9}$/.test(val.replace(/[\s-]/g, ''));
+        return emailOk || phoneOk;
+      }
+
+      function getSelectedVoice() {
+        return AI_VOICES.find((v) => v.id === state.selectedVoiceId) || AI_VOICES[0];
+      }
+
+      function speakWithProfile(text) {
+        if (!window.speechSynthesis || !text) return;
+        const vProfile = getSelectedVoice();
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(text);
+        u.pitch = vProfile.pitch; u.rate = vProfile.rate; u.lang = vProfile.lang;
+        window.speechSynthesis.speak(u);
+      }
+
+      function renderVoiceOptions() {
+        const wrap = $('voice-options-list');
+        wrap.innerHTML = '';
+        AI_VOICES.forEach((v) => {
+          const active = v.id === state.selectedVoiceId;
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl border text-left cursor-pointer ' +
+            (active ? 'border-[#2563EB] bg-[#EBF3FF] text-[#1D4ED8]' : 'border-gray-200 bg-white text-gray-800 hover:bg-gray-50');
+          b.innerHTML = `<span><strong>${v.name}</strong> <span class="text-xs opacity-75">· ${v.desc}</span></span><span>${active ? '✓' : ''}</span>`;
+          b.addEventListener('click', () => {
+            state.selectedVoiceId = v.id;
+            localStorage.setItem(STORAGE.VOICE, v.id);
+            $('chip-voice-label').textContent = v.name;
+            $('live-voice-name').textContent = v.name;
+            renderVoiceOptions();
+          });
+          wrap.appendChild(b);
+        });
+      }
+
+      function loadUsers() { try { return JSON.parse(localStorage.getItem(STORAGE.USERS) || '{}'); } catch { return {}; } }
+      function saveUsers(db) { localStorage.setItem(STORAGE.USERS, JSON.stringify(db)); }
+      function loadState() {
+        try {
+          state.session = JSON.parse(localStorage.getItem(STORAGE.SESSION) || 'null');
+          state.chats = JSON.parse(localStorage.getItem(STORAGE.CHATS) || '[]');
+          state.selectedVoiceId = localStorage.getItem(STORAGE.VOICE) || 'nova';
+        } catch {}
+      }
+
+      function openSidebar() { $('sidebar').style.transform = 'translateX(0)'; $('sidebar-backdrop').classList.remove('hidden'); }
+      function closeSidebar() { $('sidebar').style.transform = 'translateX(-100%)'; $('sidebar-backdrop').classList.add('hidden'); }
+      function switchView(v) {
+        ['chat', 'website', 'imggen', 'wordpdf', 'cowork'].forEach((k) => $('view-' + k).classList.toggle('hidden', k !== v));
+        if (v === 'cowork') $('cowork-preview').srcdoc = $('cowork-editor').value;
+        if (v === 'imggen') generateImageArt();
+      }
+
+      function applySessionUI() {
+        const s = state.session;
+        const hasUser = Boolean(s && s.username && s.verified);
+        $('greeting-user-suffix').textContent = hasUser ? ', @' + s.username : '';
+        $('sidebar-dp-initials').textContent = hasUser ? s.username.slice(0, 2).toUpperCase() : 'SA';
+        $('header-auth-btn').textContent = hasUser ? '@' + s.username : 'Sign in';
+        const vName = getSelectedVoice().name;
+        $('chip-voice-label').textContent = vName;
+        $('live-voice-name').textContent = vName;
+        const pill = $('verified-user-pill');
+        if (hasUser) { pill.textContent = `✓ Verified @${s.username}`; pill.classList.remove('hidden'); pill.classList.add('inline-flex'); }
+        else { pill.classList.add('hidden'); pill.classList.remove('inline-flex'); }
+      }
+
+      function syncActionButton() {
+        const hasText = $('prompt-input').value.trim().length > 0;
+        const btn = $('action-btn');
+        const icon = $('action-icon');
+        if (hasText) {
+          btn.dataset.mode = 'send';
+          btn.setAttribute('aria-label', 'Send message');
+          icon.classList.remove('live-wave-active');
+          icon.innerHTML = '<span class="text-base font-bold leading-none">↑</span>';
+        } else {
+          btn.dataset.mode = 'live';
+          btn.setAttribute('aria-label', 'Live chat');
+          icon.innerHTML = WAVES_HTML;
+          icon.classList.toggle('live-wave-active', state.liveActive);
+        }
+      }
+
+      function stopLiveChat() {
+        state.liveActive = false;
+        try { state.liveRec?.stop(); } catch {}
+        window.speechSynthesis?.cancel();
+        $('live-banner').classList.add('hidden'); $('live-banner').classList.remove('flex');
+        syncActionButton();
+      }
+
+      function toggleLiveChat() {
+        if (state.liveActive) { stopLiveChat(); toast('Live chat stopped'); return; }
+        const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (!SR) return toast('Live voice is browser mein supported nahi hai', true);
+        state.liveActive = true;
+        $('live-banner').classList.remove('hidden'); $('live-banner').classList.add('flex');
+        syncActionButton();
+        const rec = new SR(); rec.lang = 'en-US'; rec.continuous = true;
+        rec.onresult = (e) => {
+          const t = e.results[e.results.length - 1][0].transcript.trim();
+          if (!t) return;
+          const reply = sendChat(t);
+          if (state.liveActive && reply) speakWithProfile(reply);
+        };
+        rec.onerror = stopLiveChat;
+        rec.onend = () => { if (state.liveActive) try { rec.start(); } catch {} };
+        state.liveRec = rec;
+        try { rec.start(); toast(`Live Chat active (${getSelectedVoice().name})`); } catch { stopLiveChat(); }
+      }
+
+      function generateImageArt() {
+        const c = $('gen-canvas'), ctx = c.getContext('2d');
+        const prompt = ($('gen-prompt').value || 'Cosmo AI — Hashmi Group of Intelligence').trim();
+        const style = $('gen-style').value;
+        const g = ctx.createLinearGradient(0, 0, c.width, c.height);
+        if (style === 'blue') { g.addColorStop(0, '#0f172a'); g.addColorStop(1, '#2563eb'); }
+        else if (style === 'sunset') { g.addColorStop(0, '#f97316'); g.addColorStop(1, '#ec4899'); }
+        else if (style === 'vintage') { g.addColorStop(0, '#3e2723'); g.addColorStop(1, '#8d6e63'); }
+        else { g.addColorStop(0, '#1b1136'); g.addColorStop(1, '#7c3aed'); }
+        ctx.fillStyle = g; ctx.fillRect(0, 0, c.width, c.height);
+
+        // Draw Cosmo AI logo badge on canvas
+        ctx.fillStyle = 'rgba(255,255,255,0.16)';
+        ctx.beginPath(); ctx.roundRect(48, 48, 76, 76, 18); ctx.fill();
+        ctx.fillStyle = '#FFFFFF';
+        ctx.beginPath(); ctx.moveTo(74, 62); ctx.lineTo(112, 62); ctx.lineTo(112, 100); ctx.lineTo(98, 114); ctx.lineTo(62, 114); ctx.closePath(); ctx.fill();
+
+        ctx.font = '800 30px Inter,sans-serif';
+        ctx.fillText('COSMO AI STUDIO', 142, 96);
+        ctx.font = '500 22px Inter,sans-serif';
+        const words = prompt.split(' '); let line = ''; let y = 215;
+        for (const w of words) {
+          if ((line + ' ' + w).length > 42) { ctx.fillText(line, 48, y); y += 34; line = w; }
+          else line = line ? line + ' ' + w : w;
+        }
+        if (line) ctx.fillText(line, 48, y);
+        ctx.font = '600 14px Inter,sans-serif';
+        ctx.fillText('Hashmi Group of Intelligence · Sadeed Ahmad Hashmi', 48, c.height - 40);
+      }
+
+      async function extractDocx(buf) {
+        if (!window.JSZip) return '';
+        const zip = await window.JSZip.loadAsync(buf);
+        const xml = await zip.file('word/document.xml')?.async('string');
+        if (!xml) return '';
+        const doc = new DOMParser().parseFromString(xml, 'application/xml');
+        return Array.from(doc.getElementsByTagNameNS('*', 'p')).map((p) => Array.from(p.getElementsByTagNameNS('*', 't')).map((t) => t.textContent || '').join('')).filter(Boolean).join('\n\n');
+      }
+
+      function getChat() { return state.chats.find((c) => c.id === state.activeChatId) || null; }
+      function renderHistory() {
+        const wrap = $('chat-history-list');
+        const q = state.searchQuery.trim().toLowerCase();
+        const list = q ? state.chats.filter((c) => c.title.toLowerCase().includes(q)) : state.chats;
+        wrap.innerHTML = list.length ? '' : '<div class="px-3 py-4 text-xs text-gray-400 text-center">No saved chats yet.</div>';
+        list.forEach((c) => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'w-full px-3 py-2 rounded-xl hover:bg-gray-50 text-left text-sm font-medium text-gray-800 truncate cursor-pointer';
+          b.textContent = c.title;
+          b.addEventListener('click', () => { state.activeChatId = c.id; renderMessages(); switchView('chat'); closeSidebar(); });
+          wrap.appendChild(b);
+        });
+      }
+      function renderMessages() {
+        const chat = getChat(), empty = $('empty-state'), list = $('message-list');
+        if (!chat || !chat.messages.length) { empty.classList.remove('hidden'); list.classList.add('hidden'); return; }
+        empty.classList.add('hidden'); list.classList.remove('hidden'); list.innerHTML = '';
+        chat.messages.forEach((m) => {
+          const d = document.createElement('div');
+          d.className = m.role === 'user' ? 'flex justify-end' : 'flex justify-start';
+          d.innerHTML = `<div class="max-w-[85%] rounded-3xl px-4 py-2.5 text-sm ${m.role === 'user' ? 'bg-[#2563EB] text-white' : 'bg-gray-100 text-gray-900'}">${(m.content || '').replace(/</g, '&lt;').replace(/\n/g, '<br/>')}</div>`;
+          list.appendChild(d);
+        });
+        $('messages-container').scrollTop = $('messages-container').scrollHeight;
+      }
+
+      function sendChat(text) {
+        const raw = (text || $('prompt-input').value).trim();
+        if (!raw) return '';
+        if (!text) { $('prompt-input').value = ''; syncActionButton(); }
+        const uname = state.session?.verified ? `@${state.session.username}` : 'guest';
+        let chat = getChat();
+        if (!chat) { chat = { id: 'c_' + Date.now(), title: raw.slice(0, 40), messages: [] }; state.chats.unshift(chat); state.activeChatId = chat.id; }
+        chat.messages.push({ role: 'user', content: raw });
+        const reply = `Salam ${uname}! Cosmo AI ne aapka message "${raw}" receive kar liya hai. (${getSelectedVoice().name} voice active)`;
+        chat.messages.push({ role: 'assistant', content: reply });
+        localStorage.setItem(STORAGE.CHATS, JSON.stringify(state.chats));
+        renderHistory(); renderMessages();
+        return reply;
+      }
+
+      function setAuthMode(mode) {
+        state.mode = mode;
+        const isSignup = mode === 'signup';
+        $('auth-title').textContent = isSignup ? 'Sign Up — Cosmo AI' : 'Sign In — Cosmo AI';
+        $('auth-send-code-btn').textContent = isSignup ? 'Send Verification Code' : 'Verify & Sign In';
+        $('tab-signup').className = isSignup ? 'py-2 rounded-xl bg-[#2563EB] text-white cursor-pointer' : 'py-2 rounded-xl bg-gray-100 text-gray-700 cursor-pointer';
+        $('tab-signin').className = !isSignup ? 'py-2 rounded-xl bg-[#2563EB] text-white cursor-pointer' : 'py-2 rounded-xl bg-gray-100 text-gray-700 cursor-pointer';
+        $('auth-step1-form').classList.remove('hidden'); $('auth-step2-form').classList.add('hidden');
+      }
+
+      function openSettings() {
+        $('cfg-username').textContent = state.session?.username ? '@' + state.session.username : 'Guest';
+        $('cfg-verified').textContent = state.session?.verified ? 'Verified' : 'Unverified';
+        renderVoiceOptions();
+        $('settings-modal').classList.remove('hidden'); $('settings-modal').classList.add('flex');
+      }
+
+      function init() {
+        loadState(); applySessionUI(); renderHistory(); syncActionButton();
+
+        $('menu-toggle-btn').addEventListener('click', openSidebar);
+        $('sidebar-backdrop').addEventListener('click', closeSidebar);
+        $('sidebar-search-toggle').addEventListener('click', () => $('sidebar-search-bar').classList.toggle('hidden'));
+        $('sidebar-search-input').addEventListener('input', (e) => { state.searchQuery = e.target.value; renderHistory(); });
+        $('sidebar-search-clear').addEventListener('click', () => { state.searchQuery = ''; $('sidebar-search-input').value = ''; renderHistory(); });
+        $('sidebar-new-chat-btn').addEventListener('click', () => { state.activeChatId = null; renderMessages(); switchView('chat'); closeSidebar(); });
+        $('header-new-chat-btn').addEventListener('click', () => { state.activeChatId = null; renderMessages(); switchView('chat'); });
+        $('header-site-btn').addEventListener('click', () => switchView('website'));
+        $('header-voice-btn').addEventListener('click', openSettings);
+        $('quick-pdf-btn').addEventListener('click', () => switchView('wordpdf'));
+        $('live-stop-inline').addEventListener('click', () => { stopLiveChat(); toast('Live chat stopped'); });
+
+        const openAuth = () => { setAuthMode(state.session?.verified ? 'signin' : 'signup'); $('auth-modal').classList.remove('hidden'); $('auth-modal').classList.add('flex'); };
+        $('header-auth-btn').addEventListener('click', openAuth);
+        $('sidebar-account-btn').addEventListener('click', () => { closeSidebar(); openAuth(); });
+
+        document.querySelectorAll('.sidebar-nav-btn').forEach((b) => b.addEventListener('click', () => {
+          closeSidebar();
+          if (b.dataset.nav === 'settings') openSettings();
+          else switchView(b.dataset.nav);
+        }));
+        document.querySelectorAll('.footer-nav-link').forEach((b) => b.addEventListener('click', () => switchView(b.dataset.nav)));
+        document.querySelectorAll('.back-btn').forEach((b) => b.addEventListener('click', () => switchView(b.dataset.back)));
+        document.querySelectorAll('.starter-row').forEach((r) => r.addEventListener('click', () => r.dataset.action ? switchView(r.dataset.action) : sendChat(r.dataset.starter)));
+
+        $('prompt-input').addEventListener('input', syncActionButton);
+        $('chat-form').addEventListener('submit', (e) => {
+          e.preventDefault();
+          if ($('action-btn').dataset.mode === 'live') toggleLiveChat();
+          else sendChat();
+        });
+        $('mic-btn').addEventListener('click', () => {
+          const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+          if (!SR) return toast('Voice dictation available nahi hai', true);
+          const rec = new SR(); rec.lang = 'en-US'; toast('Listening...');
+          rec.onresult = (e) => { $('prompt-input').value = e.results[0][0].transcript; syncActionButton(); };
+          rec.onerror = () => toast('Mic cancelled', true);
+          rec.start();
+        });
+
+        $('gen-btn').addEventListener('click', () => { generateImageArt(); toast('Image generated'); });
+        $('gen-download').addEventListener('click', () => { const a = document.createElement('a'); a.href = $('gen-canvas').toDataURL('image/png'); a.download = 'cosmo-ai-image.png'; a.click(); });
+        $('cowork-run').addEventListener('click', () => { $('cowork-preview').srcdoc = $('cowork-editor').value; });
+
+        $('wordpdf-upload').addEventListener('change', async (e) => {
+          const f = e.target.files[0]; if (!f) return;
+          $('wordpdf-title').value = f.name.replace(/\.(docx|txt|md)$/i, '');
+          $('wordpdf-text').value = f.name.toLowerCase().endsWith('.docx') ? await extractDocx(await f.arrayBuffer()) : await f.text();
+          toast('Loaded ' + f.name);
+        });
+        $('wordpdf-export').addEventListener('click', () => {
+          if (!window.jspdf?.jsPDF) return toast('jsPDF not loaded', true);
+          const doc = new window.jspdf.jsPDF({ unit: 'pt', format: 'a4' });
+          doc.setFontSize(14); doc.text($('wordpdf-title').value || 'Cosmo AI Document', 40, 50);
+          doc.setFontSize(10);
+          const lines = doc.splitTextToSize($('wordpdf-text').value || '', 515);
+          let y = 80;
+          for (const l of lines) { if (y > 780) { doc.addPage(); y = 50; } doc.text(l, 40, y); y += 15; }
+          doc.save('cosmo-export.pdf');
+          toast('PDF exported');
+        });
+
+        $('tab-signup').addEventListener('click', () => setAuthMode('signup'));
+        $('tab-signin').addEventListener('click', () => setAuthMode('signin'));
+        $('auth-close-btn').addEventListener('click', () => { $('auth-modal').classList.add('hidden'); $('auth-modal').classList.remove('flex'); });
+        $('auth-back-step1').addEventListener('click', () => { $('auth-step2-form').classList.add('hidden'); $('auth-step1-form').classList.remove('hidden'); });
+        $('auth-step1-form').addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const username = $('auth-username').value.trim().toLowerCase().replace(/[^a-z0-9_]/g, '');
+          const contact = $('auth-contact').value.trim().toLowerCase();
+          const password = $('auth-password').value;
+          if (!username || username.length < 2) return toast('Valid username likhein', true);
+          if (!isValidContact(contact)) return toast('Valid email ya 03xx / +92 phone likhein', true);
+          const db = loadUsers(); const passHash = await sha256(password);
+          if (state.mode === 'signin') {
+            const u = db[username];
+            if (!u || u.contact !== contact || u.passHash !== passHash) return toast('Credentials match nahi kar rahe', true);
+          }
+          state.pendingAuth = { username, contact, passHash };
+          state.pendingOtp = String(Math.floor(100000 + Math.random() * 900000));
+          $('otp-preview-code').textContent = state.pendingOtp;
+          $('auth-otp-input').value = '';
+          $('auth-step1-form').classList.add('hidden'); $('auth-step2-form').classList.remove('hidden');
+          toast('Verification code sent');
+        });
+        $('auth-step2-form').addEventListener('submit', (e) => {
+          e.preventDefault();
+          if ($('auth-otp-input').value.trim() !== state.pendingOtp || !state.pendingAuth) return toast('Invalid verification code', true);
+          const db = loadUsers();
+          db[state.pendingAuth.username] = { ...state.pendingAuth, verified: true };
+          saveUsers(db);
+          state.session = { username: state.pendingAuth.username, contact: state.pendingAuth.contact, verified: true };
+          localStorage.setItem(STORAGE.SESSION, JSON.stringify(state.session));
+          applySessionUI();
+          $('auth-modal').classList.add('hidden'); $('auth-modal').classList.remove('flex');
+          toast(`Verified @${state.session.username}!`);
+        });
+
+        $('close-settings-btn').addEventListener('click', () => { $('settings-modal').classList.add('hidden'); $('settings-modal').classList.remove('flex'); });
+        $('test-voice-btn').addEventListener('click', () => {
+          const v = getSelectedVoice();
+          speakWithProfile(`Salam! Main Cosmo AI hoon, ${v.name} voice active hai.`);
+        });
+        $('cfg-clear-chats').addEventListener('click', () => { state.chats = []; state.activeChatId = null; localStorage.removeItem(STORAGE.CHATS); renderHistory(); renderMessages(); toast('Chats cleared'); });
+        $('cfg-signout').addEventListener('click', () => { state.session = null; localStorage.removeItem(STORAGE.SESSION); applySessionUI(); $('settings-modal').classList.add('hidden'); $('settings-modal').classList.remove('flex'); toast('Signed out'); });
+      }
+
+      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+      else init();
+    })();
+  </script>
+</body>
+</html>
